@@ -32,7 +32,7 @@ spec:
               containerPort: 9898
           env:
             - name: PODINFO_UI_MESSAGE
-              value: "Laboratorio AKS, version 1"
+              value: "Laboratorio AKS, version 2"
           readinessProbe: # ¿puede recibir tráfico?
             httpGet:
               path: /readyz
