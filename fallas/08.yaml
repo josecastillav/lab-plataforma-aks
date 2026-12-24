@@ -1,0 +1,37 @@
+# Reporte: "Notificaciones dejó de encontrar a los demás servicios desde ayer."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notificaciones
+  namespace: fallas
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: notificaciones }
+  template:
+    metadata:
+      labels: { app: notificaciones }
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/busybox:1.37
+          command: ["sh", "-c"]
+          args:
+            - |
+              while true; do
+                nslookup kubernetes.default.svc.cluster.local && echo "OK: nombre resuelto"
+                sleep 10
+              done
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: salida-notificaciones
+  namespace: fallas
+spec:
+  podSelector:
+    matchLabels: { app: notificaciones }
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - { protocol: TCP, port: 443 }

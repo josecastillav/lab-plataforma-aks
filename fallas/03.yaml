@@ -1,0 +1,27 @@
+# Reporte: "Reportes se reinicia cada vez que procesa el archivo grande."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reportes
+  namespace: fallas
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: reportes }
+  template:
+    metadata:
+      labels: { app: reportes }
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/busybox:1.37
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "Cargando archivo en memoria..."
+              head -c 60000000 /dev/zero | tail > /dev/null || exit 1
+              echo "OK: archivo procesado"
+              sleep 3600
+          resources:
+            requests: { memory: 16Mi }
+            limits: { memory: 32Mi }

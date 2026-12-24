@@ -1,0 +1,36 @@
+# Reporte: "La base de datos no levanta en el clúster nuevo."
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: datos
+  namespace: fallas
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ssd-rapido
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: base
+  namespace: fallas
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: base }
+  template:
+    metadata:
+      labels: { app: base }
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/busybox:1.37
+          command: ["sleep", "3600"]
+          volumeMounts:
+            - { name: datos, mountPath: /datos }
+      volumes:
+        - name: datos
+          persistentVolumeClaim:
+            claimName: datos

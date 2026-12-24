@@ -1,0 +1,17 @@
+# Clúster local: un plano de control y dos nodos, para practicar cordon y drain.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: lab
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0
+  - role: worker
+    image: kindest/node:v1.37.0
+  - role: worker
+    image: kindest/node:v1.37.0
+kubeadmConfigPatches:
+  # Permite arrancar en equipos con cgroup v1, como algunas instalaciones de WSL2.
+  - |
+    apiVersion: kubelet.config.k8s.io/v1beta1
+    kind: KubeletConfiguration
+    failCgroupV1: false

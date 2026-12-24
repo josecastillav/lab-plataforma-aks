@@ -1,0 +1,6 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: podinfo
+spec:
+  type: LoadBalancer # AKS crea una IP pública; el NSG solo deja pasar la tuya

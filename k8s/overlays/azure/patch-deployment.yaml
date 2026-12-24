@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo
+spec:
+  replicas: null # lo decide el HPA; si Git también lo fija, Argo CD y el HPA pelean
+  template:
+    metadata:
+      labels:
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+        - name: podinfo
+          volumeMounts:
+            - name: secretos
+              mountPath: /mnt/secretos
+              readOnly: true
+      volumes:
+        - name: secretos
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: podinfo

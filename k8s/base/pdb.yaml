@@ -1,0 +1,10 @@
+# Durante un drain, siempre queda al menos un pod atendiendo.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: podinfo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: podinfo

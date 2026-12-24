@@ -1,0 +1,23 @@
+# Reporte: "Pagos arranca y se cae, una y otra vez."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pagos
+  namespace: fallas
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: pagos }
+  template:
+    metadata:
+      labels: { app: pagos }
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/busybox:1.37
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "Iniciando pagos..."
+              : "${DB_HOST:?falta la variable DB_HOST}"
+              sleep 3600

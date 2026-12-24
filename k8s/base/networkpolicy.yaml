@@ -1,0 +1,39 @@
+# 1. Negar todo, entrada y salida, a todos los pods del namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: negar-todo
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# 2. Permitir DNS. Es lo que más se olvida.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: permitir-dns
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+# 3. Permitir la entrada solo al puerto de la app.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: permitir-http
+spec:
+  podSelector:
+    matchLabels:
+      app: podinfo
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - { protocol: TCP, port: 9898 }

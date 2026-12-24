@@ -1,0 +1,11 @@
+# Terraform: el estado y las variables pueden contener datos sensibles
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+backend.hcl
+# .terraform.lock.hcl SÍ se versiona: fija las versiones de los providers
+
+# macOS
+.DS_Store

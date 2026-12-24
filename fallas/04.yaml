@@ -1,0 +1,19 @@
+# Reporte: "El motor de cálculo lleva diez minutos sin arrancar."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: motor
+  namespace: fallas
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: motor }
+  template:
+    metadata:
+      labels: { app: motor }
+    spec:
+      containers:
+        - name: app
+          image: docker.io/stefanprodan/podinfo:7.1.0
+          resources:
+            requests: { cpu: "200" }

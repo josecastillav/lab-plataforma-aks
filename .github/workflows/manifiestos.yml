@@ -1,0 +1,26 @@
+name: manifiestos
+
+on:
+  pull_request:
+    paths: ["k8s/**", "gitops/**", ".github/workflows/manifiestos.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - run: go install github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0
+      - name: Generar y validar cada overlay
+        run: |
+          for overlay in local azure; do
+            echo "== $overlay"
+            kubectl kustomize "k8s/overlays/$overlay" |
+              kubeconform -strict -summary -skip SecretProviderClass
+          done

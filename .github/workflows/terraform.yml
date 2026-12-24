@@ -1,0 +1,84 @@
+name: terraform
+
+on:
+  pull_request:
+    paths: ["terraform/**", ".github/workflows/terraform.yml"]
+  # El apply se lanza a mano desde main: es la aprobación.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-lab
+  cancel-in-progress: false # nunca cortar un apply a la mitad
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  # Terraform entra a Azure con el token OIDC de GitHub, sin claves guardadas.
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_admin_object_id: ${{ secrets.ADMIN_OBJECT_ID }}
+  TF_VAR_mi_ip: ${{ secrets.MI_IP }}
+  TF_VAR_sufijo: ${{ vars.SUFIJO }}
+
+defaults:
+  run:
+    working-directory: terraform
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+      - run: terraform test
+        env: # las pruebas usan sus propios valores
+          TF_VAR_admin_object_id: 00000000-0000-0000-0000-000000000001
+          TF_VAR_mi_ip: 203.0.113.10
+          TF_VAR_sufijo: test01
+
+  plan-o-apply:
+    needs: validar
+    # Solo cuando ya ejecutaste scripts/03-conectar-github.sh, y nunca desde un fork.
+    if: >-
+      vars.CUENTA_ESTADO != '' &&
+      (github.ref == 'refs/heads/main' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # permite pedir el token OIDC
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: init
+        run: |
+          terraform init \
+            -backend-config="resource_group_name=rg-lab-estado" \
+            -backend-config="storage_account_name=${{ vars.CUENTA_ESTADO }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=lab-aks.tfstate" \
+            -backend-config="use_azuread_auth=true"
+      - name: plan
+        run: |
+          terraform plan -no-color -out=lab.tfplan
+          {
+            echo '```'
+            terraform show -no-color lab.tfplan
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: apply
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: terraform apply lab.tfplan # aplica exactamente el plan de arriba

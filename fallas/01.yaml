@@ -1,0 +1,17 @@
+# Reporte: "El catálogo no despliega desde el último cambio."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo
+  namespace: fallas
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: catalogo }
+  template:
+    metadata:
+      labels: { app: catalogo }
+    spec:
+      containers:
+        - name: app
+          image: docker.io/stefanprodan/podinfo:7.1.0-estable

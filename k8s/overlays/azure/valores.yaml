@@ -1,0 +1,12 @@
+# Valores de ejemplo. scripts/02-actualizar-overlay.sh los reemplaza por los tuyos.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: valores
+  annotations:
+    config.kubernetes.io/local-config: "true" # solo lo usa Kustomize; no llega al clúster
+data:
+  imagen: "acrlabejemplo.azurecr.io/podinfo"
+  keyVault: "kv-lab-ejemplo"
+  clientId: "00000000-0000-0000-0000-000000000000"
+  tenantId: "00000000-0000-0000-0000-000000000000"

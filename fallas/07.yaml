@@ -1,0 +1,35 @@
+# Reporte: "El inventario no logra listar los pods del namespace."
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: inventario
+  namespace: fallas
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventario
+  namespace: fallas
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: inventario }
+  template:
+    metadata:
+      labels: { app: inventario }
+    spec:
+      serviceAccountName: inventario
+      containers:
+        - name: app
+          image: docker.io/library/busybox:1.37
+          command: ["sh", "-c"]
+          args:
+            - |
+              T=/var/run/secrets/kubernetes.io/serviceaccount
+              while true; do
+                wget -qO- --no-check-certificate \
+                  --header "Authorization: Bearer $(cat $T/token)" \
+                  https://kubernetes.default.svc/api/v1/namespaces/fallas/pods >/dev/null \
+                  && echo "OK: pods listados"
+                sleep 10
+              done
