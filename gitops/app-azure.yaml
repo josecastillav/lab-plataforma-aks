@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/castillavilchezjl-dotcom/lab-plataforma-aks.git
+    repoURL: https://github.com/josecastillav/lab-plataforma-aks.git
     targetRevision: main
     path: k8s/overlays/azure
   destination:
